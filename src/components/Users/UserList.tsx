@@ -46,9 +46,9 @@ const UserList: React.FC = () => {
     fetchUsers();
   }, []);
 
-  const handleCreate = async (name: string) => {
+  const handleCreate = async (name: string, email: string) => {
     try {
-      const newUser = await createUser({ name });
+      const newUser = await createUser({ name, email });
       setUsers([...users, newUser]);
     } catch (err) {
       setError('Failed to create user');
@@ -56,10 +56,10 @@ const UserList: React.FC = () => {
     }
   };
 
-  const handleUpdate = async (name: string) => {
+  const handleUpdate = async (name: string, email: string) => {
     if (!editingUser) return;
     try {
-      const updatedUser = await updateUser(editingUser.id, { name });
+      const updatedUser = await updateUser(editingUser.id, { name, email });
       setUsers(users.map((u) => (u.id === editingUser.id ? updatedUser : u)));
       setEditingUser(null);
     } catch (err) {
@@ -88,11 +88,11 @@ const UserList: React.FC = () => {
     setFormOpen(true);
   };
 
-  const handleFormSubmit = (name: string) => {
+  const handleFormSubmit = (name: string, email: string) => {
     if (editingUser) {
-      handleUpdate(name);
+      handleUpdate(name, email);
     } else {
-      handleCreate(name);
+      handleCreate(name, email);
     }
   };
 
@@ -129,13 +129,14 @@ const UserList: React.FC = () => {
             <TableRow>
               <TableCell>ID</TableCell>
               <TableCell>Name</TableCell>
+              <TableCell>Email</TableCell>
               <TableCell align="right">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={3} align="center">
+                <TableCell colSpan={4} align="center">
                   No users found
                 </TableCell>
               </TableRow>
@@ -144,6 +145,7 @@ const UserList: React.FC = () => {
                 <TableRow key={user.id}>
                   <TableCell>{user.id}</TableCell>
                   <TableCell>{user.name}</TableCell>
+                  <TableCell>{user.email}</TableCell>
                   <TableCell align="right">
                     <IconButton
                       color="primary"

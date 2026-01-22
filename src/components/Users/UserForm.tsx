@@ -12,22 +12,24 @@ import { User } from '../../api/types';
 interface UserFormProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (name: string) => void;
+  onSubmit: (name: string, email: string) => void;
   user?: User | null;
 }
 
 const UserForm: React.FC<UserFormProps> = ({ open, onClose, onSubmit, user }) => {
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
 
   useEffect(() => {
     if (open) {
       setName(user?.name || '');
+      setEmail(user?.email || '');
     }
   }, [open, user]);
 
   const handleSubmit = () => {
     if (name.trim()) {
-      onSubmit(name.trim());
+      onSubmit(name.trim(), email.trim());
       onClose();
     }
   };
@@ -43,6 +45,14 @@ const UserForm: React.FC<UserFormProps> = ({ open, onClose, onSubmit, user }) =>
           fullWidth
           value={name}
           onChange={(e) => setName(e.target.value)}
+        />
+        <TextField
+          margin="dense"
+          label="Email"
+          type="email"
+          fullWidth
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
         />
       </DialogContent>
       <DialogActions>
