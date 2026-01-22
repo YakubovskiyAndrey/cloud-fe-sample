@@ -4,9 +4,16 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      skip_deploy:
+        description: 'Skip deployment trigger'
+        required: false
+        default: 'false'
+        type: boolean
 
 env:
   REGISTRY: ghcr.io
+  DEPLOY_REPO: ${{ github.repository_owner }}/cloud-sample-deployment
 
 jobs:
   build:
@@ -49,3 +56,23 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ steps.image.outputs.name }}:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ steps.image.outputs.name }}:latest
+
+  # Trigger deployment in separate infrastructure repository
+  trigger-deploy:
+    needs: build
+    if: github.event.inputs.skip_deploy != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger deployment
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.DEPLOY_REPO_TOKEN }}
+          repository: ${{ env.DEPLOY_REPO }}
+          event-type: deploy
+          client-payload: |
+            {
+              "services": "frontend",
+              "tag": "${{ github.sha }}",
+              "source_repo": "${{ github.repository }}",
+              "commit_message": "${{ github.event.head_commit.message }}"
+            }
