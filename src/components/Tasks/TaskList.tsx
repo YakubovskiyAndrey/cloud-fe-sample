@@ -30,7 +30,6 @@ const statusColors: Record<TaskStatus, 'default' | 'primary' | 'success' | 'erro
   [TaskStatus.IN_PROGRESS]: 'primary',
   [TaskStatus.COMPLETED]: 'success',
   [TaskStatus.CANCELLED]: 'error',
-  [TaskStatus.ON_HOLD]: 'primary',
 };
 
 const TaskList: React.FC = () => {
